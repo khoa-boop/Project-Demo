@@ -1,0 +1,685 @@
+/* Sửa navbar */
+.navbar-custom {
+    background: linear-gradient(90deg, #3f37ca, #6a62d2);
+    padding: 10px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    transition: background 0.3s;
+    height: 60px; /* Chiều cao cố định */
+}
+
+.navbar-custom.scrolled {
+    background: linear-gradient(90deg, #3f37ca, #95dcf9);
+}
+
+.navbar-custom.scrolled .btn-outline-primary {
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+}
+
+.navbar-custom.scrolled .btn-outline-primary:hover {
+    background-color: #ffffff !important;
+    color: #3f37ca !important;
+}
+
+.navbar-custom.scrolled .btn-primary {
+    background-color: #ffffff !important;
+    border-color: #ffffff !important;
+    color: #95dcf9 !important;
+}
+
+.navbar-custom.scrolled .btn-primary:hover {
+    background-color: #e0e0e0 !important;
+    border-color: #e0e0e0 !important;
+    color: #3f37ca !important;
+}
+
+.navbar-brand img {
+    height: 40px;
+    margin-left: -5px;
+}
+
+.navbar-brand-text {
+    font-family: 'Poetsen One', sans-serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-left: -5px;
+    vertical-align: middle;
+}
+
+.eng-part {
+    color: #fff; /* White color for "Eng" */
+}
+
+.verse-part {
+    color: #95dcf9; /* Secondary color for "Verse" */
+}
+
+.navbar-nav {
+    flex-grow: 1;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+}
+
+.nav-link {
+    font-weight: 500;
+    font-size: 1.1rem;
+    margin: 0 8px;
+    color: #fff !important;
+}
+
+.d-flex {
+    margin-right: -10px;
+}
+
+.btn-outline-primary {
+    color: #95dcf9;
+    border-color: #95dcf9;
+}
+
+.btn-outline-primary:hover {
+    background-color: #95dcf9;
+    color: #fff;
+}
+
+.btn-primary {
+    background-color: #95dcf9;
+    border-color: #95dcf9;
+}
+
+.btn-primary:hover {
+    background-color: #7dc8e5;
+    border-color: #7dc8e5;
+}
+
+.bold-btn {
+    font-weight: bold;
+}
+
+/* Carousel styling */
+.carousel {
+    max-height: 300px;
+    overflow: hidden;
+    margin-top: 0;
+}
+
+.carousel-item {
+    height: 300px;
+}
+
+.carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(40%);
+}
+
+.carousel-caption {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    text-align: center;
+    background: none;
+}
+
+.carousel-caption h3 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #95dcf9 !important;
+}
+
+.carousel-caption p {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    color: #fff !important;
+}
+
+.carousel-control-prev, .carousel-control-next {
+    display: none;
+}
+
+/* Card styling */
+.card-custom {
+    background: #f0f4ff;
+    border: 1px solid #95dcf9;
+    border-radius: 15px;
+    color: #333;
+    text-align: center;
+    padding: 20px;
+    margin: 15px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-custom:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-img-top {
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-body {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Custom button for cards */
+.btn-custom {
+    background: linear-gradient(45deg, #3f37ca, #95dcf9);
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: all 0.3s;
+}
+
+.btn-custom:hover {
+    background: linear-gradient(45deg, #2d2875, #7dc8e5);
+    transform: scale(1.1);
+}
+
+.btn-custom.btn-lg {
+    padding: 15px 40px;
+    font-size: 1.1rem;
+}
+
+/* Footer styling */
+.footer-section {
+    background: #e8ebfc;
+    padding: 30px 0;
+}
+
+.social-icons a {
+    text-decoration: none;
+    transition: color 0.3s;
+    color: #3f37ca !important;
+}
+
+.social-icons a:hover {
+    color: #95dcf9 !important;
+}
+
+.text-primary {
+    color: #3f37ca !important;
+}
+
+/* General container styling */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 15px;
+}
+
+/* Card-like section for forms and tables */
+.card-section {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+/* Heading styling */
+.section-heading {
+    font-family: 'Poetsen One', sans-serif;
+    color: #2c3e50;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Table styling */
+.table-custom {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.table-custom th {
+    background-color: #3f37ca;
+    color: white;
+    font-weight: 600;
+}
+
+.table-custom td {
+    vertical-align: middle;
+}
+
+.table-custom tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Form styling */
+.form-custom .form-label {
+    font-weight: 500;
+    color: #34495e;
+}
+
+.form-custom .form-control {
+    border-radius: 8px;
+    border: 1px solid #dcdcdc;
+    transition: border-color 0.3s ease;
+}
+
+.form-custom .form-control:focus {
+    border-color: #3f37ca;
+    box-shadow: 0 0 5px rgba(63, 55, 202, 0.3);
+}
+
+/* Button styling for Edit and Delete */
+.btn-edit, .btn-delete {
+    color: white !important;
+    background-color: #f39c12 !important; /* Màu vàng cam */
+    border: none;
+    border-radius: 5px;
+    padding: 6px 12px;
+    transition: background-color 0.3s ease;
+    text-decoration: none !important;
+    margin-right: 5px;
+}
+
+.btn-edit:hover {
+    background-color: #f1c40f !important; /* Màu vàng nhạt hơn khi hover */
+}
+
+.btn-delete:hover {
+    background-color: #e74c3c !important; /* Màu đỏ nhạt khi hover */
+}
+
+/* Thêm padding-top cho body để nội dung không bị navbar che */
+body {
+    padding-top: 60px;
+    margin: 0; /* Đảm bảo không có margin mặc định */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .section-heading {
+        font-size: 2rem;
+    }
+
+    .table-custom th, .table-custom td {
+        font-size: 0.9rem;
+    }
+
+    .navbar-brand img {
+        height: 35px;
+    }
+
+    .navbar-brand-text {
+        font-size: 1.3rem;
+    }
+}
+
+/* Vocabulary image styling */
+.vocab-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Pronunciation button styling */
+.btn-pronounce {
+    background: linear-gradient(45deg, #3f37ca, #95dcf9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.btn-pronounce:hover {
+    background: linear-gradient(45deg, #2d2875, #7dc8e5);
+    transform: scale(1.1);
+}
+
+/* Adjust table cell alignment for better readability */
+.table-custom td {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.table-custom th {
+    text-align: center;
+}
+
+/* Thêm vào cuối file assets/css/style.css */
+
+/* Vocabulary carousel styling */
+.vocab-carousel {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.vocab-card-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.vocab-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    text-align: center;
+    display: none;
+}
+
+.vocab-image-container {
+    width: 100%;
+    height: 200px;
+    margin-bottom: 15px;
+}
+
+.vocab-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.vocab-image-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    border-radius: 10px;
+}
+
+.vocab-content {
+    text-align: left;
+}
+
+.vocab-word {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #3f37ca;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.vocab-content p {
+    margin: 5px 0;
+}
+
+.vocab-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(45deg, #3f37ca, #95dcf9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.carousel-arrow:hover {
+    background: linear-gradient(45deg, #2d2875, #7dc8e5);
+}
+
+.carousel-arrow-left {
+    left: -50px;
+}
+
+.carousel-arrow-right {
+    right: -50px;
+}
+
+/* Search bar styling */
+.search-bar {
+    max-width: 600px;
+    margin: 0 auto 20px;
+}
+
+.search-bar .form-control {
+    border-radius: 25px;
+    padding: 10px 20px;
+    border: 1px solid #95dcf9;
+    transition: border-color 0.3s ease;
+}
+
+.search-bar .form-control:focus {
+    border-color: #3f37ca;
+    box-shadow: 0 0 5px rgba(63, 55, 202, 0.3);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .carousel-arrow-left {
+        left: 0;
+    }
+
+    .carousel-arrow-right {
+        right: 0;
+    }
+
+    .vocab-card {
+        padding: 15px;
+    }
+
+    .vocab-image-container {
+        height: 150px;
+    }
+
+    .vocab-word {
+        font-size: 1.3rem;
+    }
+}
+
+/* Thêm vào cuối file assets/css/style.css */
+
+/* Custom alert styling */
+.alert-success-custom {
+    background-color: #d4edda; /* Nền xanh lá nhạt */
+    color: #155724; /* Văn bản xanh lá đậm */
+    border-color: #c3e6cb;
+    padding: 8px 15px; /* Kích thước nhỏ hơn */
+    font-size: 0.9rem; /* Kích thước chữ nhỏ hơn */
+    border-radius: 5px;
+    margin-bottom: 15px;
+    transition: opacity 0.3s ease;
+}
+
+.alert-success-custom#successMessage {
+    opacity: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .alert-success-custom {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+    }
+}
+
+/* Thêm vào cuối file assets/css/style.css */
+
+/* Search bar with icon */
+.search-bar .input-group {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.search-bar .input-group-text {
+    background: transparent;
+    border: 1px solid #95dcf9;
+    border-right: none;
+    color: #3f37ca;
+}
+
+.search-bar .form-control {
+    border-radius: 25px;
+    padding: 10px 20px;
+    border: 1px solid #95dcf9;
+    border-left: none;
+    transition: border-color 0.3s ease;
+}
+
+.search-bar .form-control:focus {
+    border-color: #3f37ca;
+    box-shadow: 0 0 5px rgba(63, 55, 202, 0.3);
+}
+
+/* Ensure pronounce button icon is centered */
+.btn-pronounce {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    margin: 10px auto;
+}
+
+/* Flashcard styling */
+.flashcard-container {
+    perspective: 1000px;
+    width: 300px;
+    height: 400px;
+    margin: 20px auto;
+}
+
+.flashcard {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+    cursor: pointer;
+}
+
+.flashcard.flipped {
+    transform: rotateY(180deg);
+}
+
+.flashcard-front, .flashcard-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.flashcard-front {
+    background: linear-gradient(135deg, #6a62d2, #95dcf9);
+    color: white;
+}
+
+.flashcard-back {
+    background: linear-gradient(135deg, #3f37ca, #6a62d2);
+    color: white;
+    transform: rotateY(180deg);
+}
+
+.flashcard-image {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    border: 3px solid white;
+}
+
+.flashcard-example {
+    font-style: italic;
+    text-align: center;
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+}
+
+.flashcard-word {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.flashcard-details {
+    width: 100%;
+}
+
+.flashcard-details p {
+    margin: 8px 0;
+    padding: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 5px;
+}
+
+.flashcard-ipa {
+    font-family: 'Noto Sans', sans-serif;
+}
+
+.flashcard-type {
+    text-transform: capitalize;
+    font-weight: bold;
+}
+
+.flashcard-nav {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.flashcard-nav button {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.flashcard-nav button:hover {
+    background: rgba(255,255,255,0.3);
+}
