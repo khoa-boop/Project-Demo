@@ -60,6 +60,7 @@
             'Articles and Determiners' => ['icon' => 'bi-chat-quote-fill', 'color' => 'info', 'title' => 'Articles (Mạo từ)'],
         ];
 
+        // Lấy danh sách category thực tế từ DB
         $activeCategories = array_unique(array_column($grammarList, 'category'));
         
         $i = 0;

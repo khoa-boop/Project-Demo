@@ -23,8 +23,6 @@ $displayLevel = isset($latestUserLevel) ? $latestUserLevel : 'Intermediate';
         /* --- CẤU HÌNH THEME --- */
         :root {
             --primary-gradient: linear-gradient(135deg, #6a62d2, #8e44ad);
-            
-            /* Light Mode Variables */
             --body-gradient: linear-gradient(-45deg, #f3f0fc, #eef2ff, #e6dee9, #f4f7f6);
             --glass-bg: rgba(255, 255, 255, 0.85);
             --glass-border: rgba(255, 255, 255, 0.6);
@@ -35,12 +33,12 @@ $displayLevel = isset($latestUserLevel) ? $latestUserLevel : 'Intermediate';
             --q-item-active-bg: #ffffff;
             --bg-visualizer: rgba(0,0,0,0.03);
             --loader-bg: rgba(255,255,255,0.98);
+            --note-color: #636e72; /* Màu chữ note ở chế độ sáng */
         }
 
         [data-theme="dark"] {
-            /* Dark Mode Variables */
             --body-gradient: linear-gradient(-45deg, #0f172a, #1e293b, #334155, #0f172a);
-            --glass-bg: rgba(30, 41, 59, 0.85); /* Màu xanh đen trong suốt */
+            --glass-bg: rgba(30, 41, 59, 0.85); 
             --glass-border: rgba(255, 255, 255, 0.1);
             --text-main: #e2e8f0;
             --text-muted: #94a3b8;
@@ -49,6 +47,7 @@ $displayLevel = isset($latestUserLevel) ? $latestUserLevel : 'Intermediate';
             --q-item-active-bg: rgba(255,255,255,0.1);
             --bg-visualizer: rgba(255,255,255,0.05);
             --loader-bg: rgba(15, 23, 42, 0.98);
+            --note-color: #bdc3c7; /* Màu chữ note ở chế độ tối */
         }
 
         body { 
@@ -137,8 +136,7 @@ $displayLevel = isset($latestUserLevel) ? $latestUserLevel : 'Intermediate';
 
     <div class="row g-4 align-items-start">
         <div class="col-lg-4">
-            <div class="glass-card h-100">
-                <div class="card-header-custom">
+            <div class="glass-card mb-3"> <div class="card-header-custom">
                     <h5 class="fw-bold mb-1" style="color: #6a62d2;"><?php echo htmlspecialchars($topic['title']); ?></h5>
                     <small style="color: var(--text-muted)">Chọn câu hỏi để luyện tập</small>
                 </div>
@@ -150,14 +148,20 @@ $displayLevel = isset($latestUserLevel) ? $latestUserLevel : 'Intermediate';
                     <?php endforeach; ?>
                 </div>
             </div>
+
+            <div class="text-left px-2 py-2 small fst-italic" style="color: var(--note-color);">
+                <i class="bi bi-headphones me-1"></i> Khuyến khích đeo tai nghe để có kết quả thu âm tốt nhất
+            </div>
         </div>
 
         <div class="col-lg-8">
             <div class="glass-card p-5 text-center">
                 <input type="hidden" id="topicIdInput" value="<?php echo $topic['id']; ?>">
+
                 <input type="hidden" id="currentQuestionContent" value="<?php echo htmlspecialchars($questionsList[0]); ?>">
 
                 <div id="displayQuestion" class="h3 fw-bold mb-4" style="color: var(--text-main);"><?php echo $questionsList[0]; ?></div>
+                
                 <div class="h2 fw-bold mb-4" id="timer" style="font-family: monospace; color: var(--text-muted);">00:00</div>
                 
                 <canvas id="visualizer" style="width: 100%; height: 100px; background: var(--bg-visualizer); border-radius: 20px; margin-bottom: 30px;"></canvas>
@@ -173,7 +177,7 @@ $displayLevel = isset($latestUserLevel) ? $latestUserLevel : 'Intermediate';
                     <div class="d-flex justify-content-center gap-3">
                         <button id="retryButton" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" style="color: var(--text-main); border-color: var(--glass-border);">Thu lại</button>
                         <button id="submitButton" class="btn btn-primary rounded-pill px-4 fw-bold">
-                            <i class="bi bi-stars"></i> Chấm điểm AI
+                            <i class="bi bi-stars"></i> Chấm điểm
                         </button>
                     </div>
                 </div>

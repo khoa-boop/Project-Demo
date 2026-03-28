@@ -166,9 +166,25 @@ switch ($page) {
 
     // --- PLACEMENT TEST ---
     case 'placement':
-        $placementController->index();
-        break;
-        
+    require_once 'controllers/PlacementController.php';
+    $controller = new PlacementController($pdo);
+    
+    $action = $_GET['action'] ?? 'index';
+    
+    if ($action === 'take_test') {
+        $controller->take_test();
+    } elseif ($action === 'win_boss') { // Thêm dòng này để xử lý Ajax thắng
+        $controller->win_boss();
+    } else {
+        $controller->index();
+    }
+    break;
+
+    case 'save_result': // Thêm case này
+    require_once 'controllers/AccountController.php';
+    $accountCtl = new AccountController($pdo);
+    $accountCtl->save_result();
+    break;
     // --- HOME ---
     case 'home':
     default:

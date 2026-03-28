@@ -1,19 +1,19 @@
 <?php
 require_once 'models/GrammarModel.php';
+require_once 'models/AccountModel.php'; // Import AccountModel để cộng XP
 require_once 'helpers/Auth.php';
 
 class GrammarController {
     private $grammarModel;
+    private $accountModel;
 
     public function __construct($pdo) {
         $this->grammarModel = new Grammar($pdo);
+        $this->accountModel = new AccountModel($pdo);
     }
 
-    // HIỂN THỊ
     public function index() {
         $grammarList = $this->grammarModel->getAllGrammar();
-        
-        // Phân quyền giao diện
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
             include 'views/grammar/admin_list.php';
         } else {
@@ -22,8 +22,7 @@ class GrammarController {
         }
     }
 
-    // ... (Code cũ) ...
-
+    // [CẬP NHẬT] Logic: Nộp bài là có XP (Bất kể đúng sai)
     public function showLesson($id) {
         $lesson = $this->grammarModel->getGrammarById($id);
         
@@ -31,28 +30,39 @@ class GrammarController {
             $grammarList = [$lesson];
             $isAdmin = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
             
-            // --- [MỚI] XỬ LÝ NỘP BÀI TẬP ---
-            $userAnswer = $_POST['user_answer'] ?? '';
-            $isSubmitted = !empty($userAnswer);
-            $checkResult = null;
+            // 1. Giải mã JSON câu hỏi từ Database
+            $questions = json_decode($lesson['questions'], true);
+            
+            if (!is_array($questions)) {
+                $questions = [];
+            }
 
+            $totalQuestions = count($questions);
+            $isSubmitted = false;
+            $score = 0;
+            $userAnswers = []; 
+
+            // 2. Xử lý khi user bấm nút "Nộp bài"
             if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_practice'])) {
-                // Lấy đáp án đúng từ DB (Format: Câu hỏi|Đáp án)
-                $parts = explode('|', $lesson['practice']);
-                $correctAnswer = trim($parts[1] ?? '');
+                $isSubmitted = true;
                 
-                // So sánh (không phân biệt hoa thường)
-                if (strcasecmp(trim($userAnswer), $correctAnswer) === 0) {
-                    $checkResult = true; // Đúng
-                    $score = 100;
-                } else {
-                    $checkResult = false; // Sai
-                    $score = 0;
+                // Duyệt qua từng câu hỏi để chấm điểm (để hiển thị kết quả)
+                foreach ($questions as $index => $q) {
+                    $userAns = $_POST['q_' . $index] ?? -1; 
+                    $userAnswers[$index] = $userAns;
+
+                    if ((int)$userAns === (int)$q['correct']) {
+                        $score++;
+                    }
                 }
 
-                // Lưu vào DB nếu đã đăng nhập
+                // 3. Lưu kết quả và Cộng XP (Nếu đã đăng nhập)
                 if (isset($_SESSION['user_id'])) {
-                    $this->grammarModel->saveResult($_SESSION['user_id'], $id, $score);
+                    // Lưu vào bảng study_results
+                    $this->grammarModel->saveResult($_SESSION['user_id'], $id, $score, $totalQuestions);
+                    
+                    // [THAY ĐỔI Ở ĐÂY] Cộng XP ngay lập tức, không cần kiểm tra điểm số
+                    $this->accountModel->updateXP($_SESSION['user_id'], XP_REWARDS['GRAMMAR_DONE']);
                 }
             }
             
@@ -64,54 +74,61 @@ class GrammarController {
         }
     }
     
-    // ... (Các hàm add/edit/delete cũ giữ nguyên) ...
+    // --- CÁC HÀM ADMIN (ADD, EDIT, DELETE) GIỮ NGUYÊN ---
 
-    // THÊM MỚI
     public function addGrammar() {
         Auth::requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $image_url = $this->handleUpload();
-            
+            $questionsJSON = $_POST['questions_json'] ?? '[]';
+
             $this->grammarModel->addGrammar(
-                $_POST['title'], $_POST['description'], $_POST['affirmative'], 
-                $_POST['negative'], $_POST['question'], $_POST['signs'], 
-                $_POST['notes'], $_POST['practice'], $image_url, $_POST['category']
+                $_POST['title'], 
+                $_POST['description'], 
+                $_POST['affirmative'], 
+                $_POST['negative'], 
+                $_POST['question'], 
+                $_POST['signs'], 
+                $_POST['notes'], 
+                $questionsJSON, 
+                $image_url, 
+                $_POST['category']
             );
-            
             $_SESSION['message'] = "Thêm bài học thành công!";
             header("Location: index.php?page=grammar");
             exit;
         }
     }
 
-    // CHỈNH SỬA
     public function editGrammar() {
         Auth::requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = $_POST['id'];
-            
-            // Logic ảnh: Mặc định lấy ảnh cũ
             $image_url = $_POST['current_image'] ?? '';
-            
-            // Nếu có upload ảnh mới -> Ghi đè
             $newImage = $this->handleUpload();
-            if ($newImage) {
-                $image_url = $newImage;
-            }
+            if ($newImage) $image_url = $newImage;
+            
+            $questionsJSON = $_POST['questions_json'] ?? '[]';
 
             $this->grammarModel->updateGrammar(
-                $id, $_POST['title'], $_POST['description'], $_POST['affirmative'], 
-                $_POST['negative'], $_POST['question'], $_POST['signs'], 
-                $_POST['notes'], $_POST['practice'], $image_url, $_POST['category']
+                $id, 
+                $_POST['title'], 
+                $_POST['description'], 
+                $_POST['affirmative'], 
+                $_POST['negative'], 
+                $_POST['question'], 
+                $_POST['signs'], 
+                $_POST['notes'], 
+                $questionsJSON, 
+                $image_url, 
+                $_POST['category']
             );
-            
             $_SESSION['message'] = "Cập nhật thành công!";
-            header("Location: index.php?page=grammar"); // Quay về danh sách admin
+            header("Location: index.php?page=grammar");
             exit;
         }
     }
 
-    // XÓA
     public function deleteGrammar($id) {
         Auth::requireAdmin();
         $this->grammarModel->deleteGrammar($id);
@@ -120,16 +137,12 @@ class GrammarController {
         exit;
     }
 
-    // HÀM UPLOAD (Tự tạo thư mục)
     private function handleUpload() {
         if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
             $dir = 'assets/images/';
             if (!is_dir($dir)) mkdir($dir, 0777, true);
-            
             $name = time() . '_' . basename($_FILES['image']['name']);
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $dir . $name)) {
-                return $dir . $name;
-            }
+            if (move_uploaded_file($_FILES['image']['tmp_name'], $dir . $name)) return $dir . $name;
         }
         return null;
     }

@@ -34,59 +34,51 @@ class ListeningModel {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // --- ADMIN: THÊM BÀI ---
-    public function add($title, $audio_url, $transcript, $level, $topic) {
-        $sql = "INSERT INTO listening_exercises (title, audio_url, transcript, level, topic) 
-                VALUES (:t, :a, :tr, :l, :top)";
-        $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute([
-            ':t' => $title, ':a' => $audio_url, ':tr' => $transcript, 
-            ':l' => $level, ':top' => $topic
-        ]);
+    // [MỚI] Lưu kết quả Listening
+    public function saveResult($userId, $exerciseId, $score) {
+        // Listening Dictation tính điểm theo %, nên total_questions ta để là 100
+        try {
+            $sql = "INSERT INTO study_results (user_id, skill_type, item_id, score, total_questions) 
+                    VALUES (:uid, 'listening', :iid, :score, 100)";
+            $stmt = $this->pdo->prepare($sql);
+            return $stmt->execute([
+                ':uid' => $userId,
+                ':iid' => $exerciseId,
+                ':score' => $score
+            ]);
+        } catch (Exception $e) {
+            return false;
+        }
     }
 
-    // --- ADMIN: SỬA BÀI ---
+    // --- CÁC HÀM ADMIN (ADD, UPDATE, DELETE) ---
+    public function add($title, $audio_url, $transcript, $level, $topic) {
+        $sql = "INSERT INTO listening_exercises (title, audio_url, transcript, level, topic) VALUES (:t, :a, :tr, :l, :top)";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([':t' => $title, ':a' => $audio_url, ':tr' => $transcript, ':l' => $level, ':top' => $topic]);
+    }
+
     public function update($id, $title, $audio_url, $transcript, $level, $topic) {
         $sql = "UPDATE listening_exercises SET title=:t, transcript=:tr, level=:l, topic=:top";
         $params = [':t' => $title, ':tr' => $transcript, ':l' => $level, ':top' => $topic, ':id' => $id];
-        
         if ($audio_url) {
             $sql .= ", audio_url=:a";
             $params[':a'] = $audio_url;
         }
-        
         $sql .= " WHERE id=:id";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
 
-    // --- ADMIN: XÓA BÀI ---
     public function delete($id) {
         $stmt = $this->pdo->prepare("DELETE FROM listening_exercises WHERE id = :id");
         return $stmt->execute([':id' => $id]);
     }
     
-    // Lấy 1 bài theo ID (để sửa)
     public function getExerciseById($id) {
         $stmt = $this->pdo->prepare("SELECT * FROM listening_exercises WHERE id = :id");
         $stmt->execute([':id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
-
-    // ... (Các hàm cũ) ...
-
-    // [MỚI] Lưu kết quả Listening
-    public function saveResult($userId, $exerciseId, $score) {
-        // Listening Dictation tính điểm theo %, nên total_questions ta để là 100 cho dễ hiểu
-        $sql = "INSERT INTO study_results (user_id, skill_type, item_id, score, total_questions) 
-                VALUES (:uid, 'listening', :iid, :score, 100)";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([
-            ':uid' => $userId,
-            ':iid' => $exerciseId,
-            ':score' => $score
-        ]);
-    }
-
 }
 ?>

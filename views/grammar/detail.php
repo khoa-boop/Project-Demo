@@ -5,16 +5,8 @@
 
 <style>
     /* Dark Mode Overrides cho trang Detail */
-    .detail-container {
-        max-width: 1600px; margin: 0 auto;
-    }
-    
-    .grammar-detail-card {
-        background: var(--bg-card);
-        color: var(--text-main);
-        border: 1px solid var(--border-color);
-    }
-
+    .detail-container { max-width: 1600px; margin: 0 auto; }
+    .grammar-detail-card { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
     .section-title { color: var(--text-main) !important; }
     .content-text { color: var(--text-muted) !important; }
 
@@ -23,47 +15,17 @@
     .bg-danger-subtle-custom { background-color: rgba(220, 53, 69, 0.1); border-color: rgba(220, 53, 69, 0.3) !important; }
     .bg-primary-subtle-custom { background-color: rgba(13, 110, 253, 0.1); border-color: rgba(13, 110, 253, 0.3) !important; }
     
-    /* Code block */
     code { color: var(--primary-color); }
 
     /* Practice Area */
-    #practiceArea {
-        background: var(--bg-body) !important;
-        border-color: var(--border-color) !important;
-    }
-    .practice-question-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        color: var(--text-main);
-    }
-    .practice-input {
-        background: var(--bg-body);
-        color: var(--text-main);
-        border-color: var(--border-color);
-    }
-    .practice-input:focus {
-        background: var(--bg-body);
-        color: var(--text-main);
-        border-color: var(--primary-color);
-    }
+    #practiceArea { background: var(--bg-body) !important; border-color: var(--border-color) !important; }
+    .practice-question-card { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); }
     
     /* Admin Tools */
-    .admin-tools-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-    }
-
-    /* Breadcrumb link */
+    .admin-tools-card { background: var(--bg-card); border: 1px solid var(--border-color); }
     .breadcrumb-link { color: var(--text-muted); }
     .breadcrumb-link:hover { color: var(--primary-color); }
-    
-    .icon-circle-small { 
-        width: 35px; height: 35px; 
-        background: var(--bg-body); 
-        color: var(--text-main);
-        border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-        border: 1px solid var(--border-color);
-    }
+    .icon-circle-small { width: 35px; height: 35px; background: var(--bg-body); color: var(--text-main); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); }
 </style>
 
 <div class="container-fluid px-md-5 py-4 detail-container">
@@ -146,62 +108,87 @@
                     <div class="rounded-4 p-4 p-md-5 border" id="practiceArea">
                         <div class="d-flex align-items-center mb-4">
                             <div class="icon-box bg-dark text-white me-3" style="width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
-                                <i class="bi bi-controller"></i>
+                                <i class="bi bi-ui-checks"></i>
                             </div>
-                            <h3 class="fw-bold mb-0 section-title">Luyện tập (Practice)</h3>
+                            <div>
+                                <h3 class="fw-bold mb-0 section-title">Bài tập thực hành</h3>
+                                <small class="text-muted">Chọn đáp án đúng nhất cho mỗi câu hỏi</small>
+                            </div>
                         </div>
                         
-                        <?php
-                        $practiceRaw = $lesson['practice'];
-                        $parts = explode('|', $practiceRaw);
-                        
-                        if (count($parts) >= 2):
-                            $qText = str_replace('____', '<span class="border-bottom border-secondary px-4 mx-2 d-inline-block"></span>', trim($parts[0]));
-                        ?>
-                            <div class="practice-question-card p-4 rounded-4 shadow-sm mb-4">
-                                <label class="fw-bold mb-3 d-block" style="color: var(--text-muted)">Bài tập vận dụng:</label>
-                                <p class="fs-4 mb-4 lh-lg section-title"><?php echo $qText; ?></p>
-                                
-                                <form method="POST" action="index.php?page=grammar&action=detail&id=<?= $lesson['id'] ?>#practiceArea">
-                                    <div class="d-flex gap-2 align-items-center flex-wrap">
-                                        <input type="text" name="user_answer" class="form-control form-control-lg rounded-pill practice-input" 
-                                               style="max-width: 400px;" 
-                                               placeholder="Nhập đáp án..." 
-                                               value="<?= htmlspecialchars($userAnswer) ?>" 
-                                               <?= $isSubmitted ? 'readonly' : '' ?> required>
-                                        
-                                        <?php if (!$isSubmitted): ?>
-                                            <button type="submit" name="submit_practice" class="btn btn-primary btn-lg rounded-pill px-4">
-                                                Kiểm tra
-                                            </button>
-                                        <?php else: ?>
-                                            <a href="index.php?page=grammar&action=detail&id=<?= $lesson['id'] ?>#practiceArea" class="btn btn-outline-secondary rounded-pill">Làm lại</a>
-                                        <?php endif; ?>
-                                    </div>
-                                </form>
-
-                                <?php if ($isSubmitted): ?>
-                                    <div class="mt-3 animate__animated animate__fadeIn">
-                                        <?php if ($checkResult): ?>
-                                            <div class="alert alert-success d-inline-flex align-items-center">
-                                                <i class="bi bi-check-circle-fill me-2"></i> 
-                                                <strong>Chính xác! 100 điểm.</strong>
-                                            </div>
-                                        <?php else: ?>
-                                            <div class="alert alert-danger d-inline-flex align-items-center">
-                                                <i class="bi bi-x-circle-fill me-2"></i> 
-                                                <span>Chưa đúng. Đáp án là: <strong><?= htmlspecialchars(trim($parts[1])) ?></strong></span>
-                                            </div>
-                                        <?php endif; ?>
-                                        
-                                        <?php if (!isset($_SESSION['user_id'])): ?>
-                                            <div class="small mt-2" style="color: var(--text-muted)"><i class="bi bi-info-circle"></i> Đăng nhập để lưu kết quả học tập.</div>
-                                        <?php endif; ?>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
+                        <?php if (empty($questions)): ?>
+                            <div class="alert alert-warning">Chưa có câu hỏi cho bài học này.</div>
                         <?php else: ?>
-                            <p class="fst-italic" style="color: var(--text-muted)">Bài học này chưa có bài tập thực hành.</p>
+                            
+                            <form method="POST" action="index.php?page=grammar&action=detail&id=<?= $lesson['id'] ?>#practiceArea">
+                                
+                                <?php foreach ($questions as $idx => $q): 
+                                    $userSelected = $userAnswers[$idx] ?? -1;
+                                    $isCorrect = ($isSubmitted && (int)$userSelected === (int)$q['correct']);
+                                    // Xác định màu viền thẻ
+                                    $cardBorder = $isSubmitted ? ($isCorrect ? 'border-success' : 'border-danger') : 'border-light';
+                                ?>
+                                    <div class="card mb-4 shadow-sm border <?= $cardBorder ?> practice-question-card">
+                                        <div class="card-body p-4">
+                                            <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+                                                <span class="text-primary me-2">Câu <?= $idx + 1 ?>:</span> 
+                                                <?= htmlspecialchars($q['question']) ?>
+                                            </h5>
+
+                                            <div class="row g-3">
+                                                <?php foreach ($q['options'] as $optIdx => $option): 
+                                                    // Logic màu sắc đáp án
+                                                    $rowClass = '';
+                                                    if ($isSubmitted) {
+                                                        if ($optIdx == $q['correct']) $rowClass = 'bg-success bg-opacity-25 border-success';
+                                                        elseif ($optIdx == $userSelected && !$isCorrect) $rowClass = 'bg-danger bg-opacity-25 border-danger';
+                                                    }
+                                                ?>
+                                                    <div class="col-md-6">
+                                                        <label class="d-flex align-items-center p-3 border rounded h-100 <?= $rowClass ?>" style="cursor: pointer; transition: 0.2s;">
+                                                            <input type="radio" name="q_<?= $idx ?>" value="<?= $optIdx ?>" class="form-check-input me-3" 
+                                                                <?= ($userSelected == $optIdx) ? 'checked' : '' ?> 
+                                                                <?= $isSubmitted ? 'disabled' : '' ?> required>
+                                                            <span class="fw-medium"><?= htmlspecialchars($option) ?></span>
+                                                            
+                                                            <?php if ($isSubmitted && $optIdx == $q['correct']): ?>
+                                                                <i class="bi bi-check-circle-fill text-success ms-auto fs-5"></i>
+                                                            <?php elseif ($isSubmitted && $optIdx == $userSelected && !$isCorrect): ?>
+                                                                <i class="bi bi-x-circle-fill text-danger ms-auto fs-5"></i>
+                                                            <?php endif; ?>
+                                                        </label>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+
+                                            <?php if ($isSubmitted): ?>
+                                                <div class="mt-3 p-3 bg-light rounded border border-start border-4 border-info">
+                                                    <small class="fw-bold text-info"><i class="bi bi-lightbulb me-1"></i> Giải thích:</small>
+                                                    <div class="text-muted fst-italic mt-1"><?= htmlspecialchars($q['explanation']) ?></div>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                    <?php if (!$isSubmitted): ?>
+                                        <button type="submit" name="submit_practice" class="btn btn-primary btn-lg rounded-pill px-5 shadow fw-bold">
+                                            <i class="bi bi-send-check me-2"></i> Nộp bài
+                                        </button>
+                                    <?php else: ?>
+                                        <div class="me-auto">
+                                            <h4 class="fw-bold mb-0">
+                                                Kết quả: <span class="<?= ($score/$totalQuestions >= 0.5) ? 'text-success' : 'text-danger' ?>"><?= $score ?>/<?= $totalQuestions ?></span>
+                                            </h4>
+                                        </div>
+                                        <a href="index.php?page=grammar&action=detail&id=<?= $lesson['id'] ?>#practiceArea" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
+                                            <i class="bi bi-arrow-counterclockwise me-2"></i> Làm lại
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+
+                            </form>
                         <?php endif; ?>
                     </div>
 
@@ -215,9 +202,9 @@
                 <div class="card-body p-4">
                     <h6 class="fw-bold text-uppercase mb-3" style="color: var(--text-muted)">Admin Tools</h6>
                     <div class="d-grid gap-2">
-                        <button class="btn btn-warning text-white fw-bold" data-bs-toggle="modal" data-bs-target="#editModal">
-                            <i class="bi bi-pencil me-2"></i> Sửa bài
-                        </button>
+                        <a href="index.php?page=grammar" class="btn btn-warning text-white fw-bold">
+                            <i class="bi bi-pencil me-2"></i> Về trang Admin để sửa
+                        </a>
                         <a href="index.php?page=grammar&action=delete_grammar&id=<?= $lesson['id'] ?>" class="btn btn-outline-danger fw-bold" onclick="return confirm('Xóa bài này?')">
                             <i class="bi bi-trash me-2"></i> Xóa bài
                         </a>

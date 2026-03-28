@@ -1,35 +1,43 @@
 <?php
 require_once 'models/VocabularyModel.php';
+require_once 'models/AccountModel.php'; // [MỚI] Import AccountModel
 require_once 'helpers/Auth.php';
 
 class VocabularyController {
     private $model;
+    private $accountModel; // [MỚI]
 
     public function __construct($pdo) {
         $this->model = new VocabularyModel($pdo);
+        $this->accountModel = new AccountModel($pdo); // [MỚI]
     }
 
-    // --- HÀM INDEX: ĐIỀU HƯỚNG CHÍNH ---
+    // --- HÀM INDEX ---
     public function index() {
         
-        // 1. XỬ LÝ AJAX: LƯU TỪ VỰNG KHI LẬT THẺ
+        // 1. XỬ LÝ AJAX: LƯU TỪ VỰNG
         if (isset($_GET['action']) && $_GET['action'] === 'mark_word') {
             if (!isset($_SESSION['user_id'])) exit; 
             
-            // Nhận dữ liệu JSON từ JavaScript (fetch)
             $input = json_decode(file_get_contents('php://input'), true);
             
             if ($input && isset($input['vocab_id'])) {
                 $vocabId = $input['vocab_id'];
                 $status = $input['status']; // true = đã học
 
-                // Gọi Model để lưu vào Database
+                // Lưu vào DB
                 $this->model->saveWordProgress($_SESSION['user_id'], $vocabId, $status);
+
+                // [LOGIC XP MỚI] Nếu đánh dấu là "Đã thuộc" -> Cộng XP
+                if ($status == true) {
+                    $this->accountModel->updateXP($_SESSION['user_id'], XP_REWARDS['VOCAB_LEARNED']);
+                }
             }
-            exit; // Dừng script ngay lập tức sau khi xử lý xong AJAX
+            exit; 
         }
 
-        // 2. HIỂN THỊ TRANG HỌC CHI TIẾT (FLASHCARD)
+        // ... (Phần hiển thị View giữ nguyên) ...
+        // 2. HIỂN THỊ TRANG HỌC CHI TIẾT
         if (isset($_GET['category'])) {
             $selectedCategory = $_GET['category'];
             $vocabList = $this->model->getVocabByTopic($selectedCategory);
@@ -41,8 +49,7 @@ class VocabularyController {
                 echo "Lỗi: Thiếu file view detail.";
             }
         } 
-        
-        // 3. HIỂN THỊ DANH SÁCH CHỦ ĐỀ (HOME VOCAB)
+        // 3. HIỂN THỊ DANH SÁCH CHỦ ĐỀ
         else {
             if (Auth::isAdmin()) {
                 $vocabs = $this->model->getAllVocab();
@@ -53,6 +60,7 @@ class VocabularyController {
         }
     }
 
+    // ... (Các hàm Admin Add/Edit/Delete giữ nguyên) ...
     // --- ADMIN: THÊM ---
     public function add() {
         Auth::requireAdmin(); 
@@ -105,14 +113,11 @@ class VocabularyController {
         }
     }
 
-    // --- HELPER UPLOAD FILE ---
     private function handleUpload($fieldName, $targetDir) {
         if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
-
         if (isset($_FILES[$fieldName]) && $_FILES[$fieldName]['error'] === UPLOAD_ERR_OK) {
             $ext = strtolower(pathinfo($_FILES[$fieldName]["name"], PATHINFO_EXTENSION));
             $allowed = ['jpg', 'jpeg', 'png', 'gif', 'mp3', 'wav', 'ogg'];
-            
             if (in_array($ext, $allowed)) {
                 $fileName = time() . "_" . uniqid() . "." . $ext; 
                 if (move_uploaded_file($_FILES[$fieldName]["tmp_name"], $targetDir . $fileName)) {

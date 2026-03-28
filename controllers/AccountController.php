@@ -25,9 +25,8 @@ class AccountController {
         exit;
     }
 
-    // --- 1. ĐĂNG KÝ (Đã tích hợp Placement Test) ---
+    // --- 1. ĐĂNG KÝ ---
     public function register() {
-        // Nếu đã đăng nhập thì đá về Home
         if (isset($_SESSION['user_id'])) { header("Location: index.php?page=home"); exit; }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -43,22 +42,11 @@ class AccountController {
                 $_SESSION['flash_msg'] = ['type' => 'warning', 'text' => 'Tên đăng nhập hoặc Email đã tồn tại!'];
             } else {
                 $defaultAvatar = 'https://cdn-icons-png.flaticon.com/512/4712/4712027.png';
-
-                // --- [LOGIC QUAN TRỌNG] LẤY LEVEL TỪ BÀI TEST ---
-                $initialLevel = 'A1'; // Mặc định
-                if (isset($_SESSION['placement_level'])) {
-                    $initialLevel = $_SESSION['placement_level'];
-                }
-                // ------------------------------------------------
-
-                // Gọi hàm register trong Model (cần đảm bảo Model nhận thêm $initialLevel)
-                // Giả sử hàm register của bạn là: register($username, $email, $password, $avatar, $level)
+                $initialLevel = $_SESSION['placement_level'] ?? 'A1';
+                
                 if ($this->model->register($username, $email, $password, $defaultAvatar, $initialLevel)) {
-                    
-                    // Xóa session bài test sau khi lưu thành công
                     unset($_SESSION['placement_level']);
                     unset($_SESSION['placement_score']);
-
                     $_SESSION['flash_msg'] = ['type' => 'success', 'text' => "Đăng ký thành công! Trình độ của bạn là $initialLevel. Hãy đăng nhập ngay."];
                     header("Location: index.php?page=login");
                     exit;
@@ -111,14 +99,50 @@ class AccountController {
                 $type = $row['skill_type'];
                 $count = $row['count'];
                 if ($type === 'vocab_word') $summary['vocabulary'] += $count;
-                elseif (isset($summary[$type])) $summary[$type] = $count;
+                elseif (isset($summary[$type])) $summary[$type] += $count;
             }
         }
 
         include 'views/account/dashboard.php';
     }
 
-    // ... (Các hàm update_profile, get_history, logout giữ nguyên như cũ) ...
+    // --- API: LƯU KẾT QUẢ VÀ CỘNG XP (CHỈ CỘNG TẠI ĐÂY) ---
+    public function save_result() {
+        header('Content-Type: application/json');
+        
+        if (!isset($_SESSION['user_id'])) {
+            echo json_encode(['success' => false]); exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $input = json_decode(file_get_contents('php://input'), true);
+            
+            $userId = $_SESSION['user_id'];
+            $itemId = $input['item_id'] ?? 0;
+            $skill = $input['skill'] ?? ''; 
+            $score = $input['score'] ?? 0;
+            $total = $input['total'] ?? 9.0;
+
+            if ($itemId && $skill) {
+                // 1. Lưu vào bảng study_results
+                $saved = $this->model->saveStudyResult($userId, $itemId, $skill, $score, $total);
+                
+                if ($saved) {
+                    // 2. CỘNG XP (Đây là nơi duy nhất thực hiện cộng điểm)
+                    $xpBonus = 50; 
+                    $this->model->updateXP($userId, $xpBonus);
+                    
+                    echo json_encode(['success' => true, 'xp' => $xpBonus]);
+                } else {
+                    echo json_encode(['success' => false, 'message' => 'DB Error']);
+                }
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Missing data']);
+            }
+        }
+        exit;
+    }
+
     // --- 4. CẬP NHẬT PROFILE ---
     public function update_profile() {
         if (!isset($_SESSION['user_id'])) { header("Location: index.php?page=login"); exit; }
@@ -128,18 +152,14 @@ class AccountController {
             $bio = trim(htmlspecialchars($_POST['bio'] ?? ''));
             $targetLevel = $_POST['target_level'] ?? 'A1';
             
-            // Lấy thông tin cũ
             $currentUser = $this->model->getUserInfo($userId);
             $finalAvatar = $currentUser['avatar'] ?? null;
 
-            // Xử lý upload ảnh
             if (isset($_FILES['avatar_file']) && $_FILES['avatar_file']['error'] === UPLOAD_ERR_OK) {
                 $dir = 'assets/uploads/avatars/';
                 if (!is_dir($dir)) mkdir($dir, 0777, true);
-                
                 $ext = pathinfo($_FILES['avatar_file']['name'], PATHINFO_EXTENSION);
                 $name = 'user_' . $userId . '_' . time() . '.' . $ext;
-                
                 if (move_uploaded_file($_FILES['avatar_file']['tmp_name'], $dir . $name)) {
                     $finalAvatar = $dir . $name;
                 }
@@ -147,12 +167,10 @@ class AccountController {
                 $finalAvatar = $_POST['system_avatar'];
             }
 
-            // Xử lý đổi mật khẩu
             if (!empty($_POST['new_password'])) {
                 $this->model->changePassword($userId, $_POST['new_password']);
             }
 
-            // Lưu DB
             $result = $this->model->updateProfile($userId, $finalAvatar, $bio, $targetLevel);
             
             if ($result) {
@@ -168,7 +186,7 @@ class AccountController {
         }
     }
 
-    // --- 5. API LẤY LỊCH SỬ (AJAX) ---
+    // --- 5. LẤY LỊCH SỬ ---
     public function get_history() {
         if (!isset($_SESSION['user_id'])) exit;
 
@@ -181,28 +199,21 @@ class AccountController {
             echo '<div class="list-group list-group-flush">';
             foreach ($data as $row) {
                 $date = date('d/m H:i', strtotime($row['completed_at']));
-                
-                // Logic hiển thị Badge màu cho điểm Band
                 $subtitleHtml = "";
                 if (!empty($row['subtitle'])) {
                     $subText = $row['subtitle'];
-                    
                     if (strpos($subText, 'Band') !== false) {
-                        // Trích xuất điểm số
                         $scoreVal = floatval(preg_replace('/[^0-9.]/', '', $subText));
-                        
                         $badgeColor = 'bg-secondary';
                         if ($scoreVal >= 7.0) $badgeColor = 'bg-success'; 
                         elseif ($scoreVal >= 5.5) $badgeColor = 'bg-primary';
                         elseif ($scoreVal >= 4.0) $badgeColor = 'bg-warning text-dark';
                         else $badgeColor = 'bg-danger';
-
                         $subtitleHtml = "<span class='badge {$badgeColor} rounded-pill mt-1'>{$subText}</span>";
                     } else {
                         $subtitleHtml = "<small class='text-muted d-block'>{$subText}</small>";
                     }
                 }
-
                 echo "
                 <div class='list-group-item'>
                     <div class='d-flex justify-content-between align-items-center'>
@@ -219,7 +230,6 @@ class AccountController {
         exit;
     }
 
-    // --- 6. ĐĂNG XUẤT ---
     public function logout() {
         session_unset();
         session_destroy();

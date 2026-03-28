@@ -130,7 +130,7 @@ $displayLevel = isset($_SESSION['current_level']) && !empty($_SESSION['current_l
 <nav class="navbar navbar-expand-lg navbar-custom">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php?page=home">
-            <i class="bi bi-rocket-takeoff-fill fs-4 text-primary"></i>
+            <i class="bi bi-moon-stars-fill fs-4 text-primary"></i>
             <span class="brand-text">EngVerse</span>
         </a>
 
@@ -145,7 +145,7 @@ $displayLevel = isset($_SESSION['current_level']) && !empty($_SESSION['current_l
                 <?php if ($isLoggedIn): ?>
                 <li class="nav-item">
                     <a class="nav-link fw-bold text-primary <?php echo ($currentPage=='placement')?'active':''; ?>" href="index.php?page=placement">
-                        <i class="bi bi-stars"></i> Test Trình độ
+                        <i class="bi bi-stars"></i> English Level Game
                     </a>
                 </li>
                 <?php endif; ?>

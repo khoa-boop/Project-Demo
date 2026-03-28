@@ -1,8 +1,9 @@
 <?php
+// 1. XỬ LÝ SESSION
 $msg = $_SESSION['flash_msg'] ?? null;
 unset($_SESSION['flash_msg']);
 
-// DANH SÁCH AVATAR
+// 2. AVATAR HỆ THỐNG
 $systemAvatars = [
     'https://cdn-icons-png.flaticon.com/512/4333/4333609.png',
     'https://cdn-icons-png.flaticon.com/512/4140/4140048.png',
@@ -13,112 +14,150 @@ $systemAvatars = [
     'https://cdn-icons-png.flaticon.com/512/4712/4712027.png',
     'https://cdn-icons-png.flaticon.com/512/4712/4712109.png',
 ];
+
+// --- [3. LOGIC TÍNH TOÁN TIẾN ĐỘ (QUAN TRỌNG)] ---
+$xpReqs = [
+    'A1' => 0, 
+    'A2' => 500, 
+    'B1' => 1500, 
+    'B2' => 3000, 
+    'C1' => 5000, 
+    'C2' => 8000
+];
+
+$levels = array_keys($xpReqs); 
+$currentLvl = !empty($user['current_level']) ? $user['current_level'] : 'A1';
+$currentXP = !empty($user['xp']) ? floatval($user['xp']) : 0;
+
+$currentIndex = array_search($currentLvl, $levels);
+$nextIndex = $currentIndex + 1;
+
+// Biến mặc định
+$isMax = false;
+$nextLevel = 'Unknown';
+$reqXP = 9999;
+$percent = 0;
+$barColor = 'linear-gradient(90deg, #4e54c8, #8f94fb)'; // Màu xanh mặc định
+
+// XỬ LÝ LOGIC
+if ($currentLvl === 'C2') {
+    // --- ĐÃ MAX LEVEL ---
+    $isMax = true;
+    $nextLevel = 'Hoàn thành';
+    $reqXP = $xpReqs['C2']; 
+    $percent = 100;
+} elseif (isset($levels[$nextIndex])) {
+    // --- ĐANG LEO RANK ---
+    $nextLevel = $levels[$nextIndex];
+    $targetXP = $xpReqs[$nextLevel]; // XP đích (Ví dụ: lên A2 cần 500)
+    
+    // Lấy XP mốc của level hiện tại để làm đáy (Ví dụ: A1 là 0, C1 là 5000)
+    $baseXP = $xpReqs[$currentLvl]; 
+    
+    // Tính khoảng cách chặng này
+    $range = $targetXP - $baseXP; 
+    
+    // Tính XP đã cày được trong chặng này
+    $gained = $currentXP - $baseXP;
+
+    // Tính % hiển thị
+    if ($range > 0) {
+        $percent = ($gained / $range) * 100;
+    } else {
+        $percent = 0;
+    }
+    $percent = max(0, min(100, $percent)); // Giới hạn 0-100
+
+    $reqXP = $targetXP; // Để hiển thị ra ngoài
+
+    // Hiệu ứng màu đặc biệt cho chặng cuối (C1 -> C2)
+    if ($currentLvl === 'C1') {
+        $barColor = 'linear-gradient(90deg, #8e44ad, #c0392b)'; 
+    }
+}
+
+// Kiểm tra khóa bài thi
+$isLocked = ($currentXP < $reqXP) && !$isMax;
 ?>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EngVerse</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-</script>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
 
-<style>
-    /* --- CONFIG THEME --- */
-    :root {
-        --theme-purple: #6a62d2;
-        --theme-bg-soft: #f8f9fc;
-        --bg-card: #ffffff;
-        --text-main: #2d3436;
-        --text-muted: #6c757d;
-        --border-color: #eee;
-        --card-border: rgba(0,0,0,0.02);
-        --input-bg: #f8f9fa;
-        --badge-bg: #f8f9fa;
-        --modal-bg: #ffffff;
-        --table-stripe: #f8f9fa;
-    }
+    <style>
+        /* --- CSS GIỮ NGUYÊN NHƯ CŨ --- */
+        :root {
+            --theme-purple: #6a62d2;
+            --theme-bg-soft: #f8f9fc;
+            --bg-card: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #6c757d;
+            --border-color: #eee;
+            --card-border: rgba(0,0,0,0.02);
+            --input-bg: #f8f9fa;
+            --badge-bg: #f8f9fa;
+            --modal-bg: #ffffff;
+        }
 
-    [data-theme="dark"] {
-        --theme-bg-soft: #0f172a;
-        --bg-card: #1e293b;
-        --text-main: #e2e8f0;
-        --text-muted: #94a3b8;
-        --border-color: #334155;
-        --card-border: #334155;
-        --input-bg: #0f172a;
-        --badge-bg: #334155;
-        --modal-bg: #1e293b;
-        --table-stripe: rgba(255,255,255,0.05); /* Màu sọc bảng cho dark mode */
-    }
-    
-    body { 
-        background-color: var(--theme-bg-soft); 
-        font-family: 'Be Vietnam Pro', sans-serif; 
-        color: var(--text-main);
-        transition: background 0.3s;
-    }
-    
-    /* --- TABS STYLE --- */
-    .nav-pills { background-color: var(--bg-card); padding: 5px; border-radius: 50px; display: inline-flex; border: 1px solid var(--border-color); }
-    .nav-pills .nav-link { color: var(--text-muted) !important; font-weight: 600; padding: 10px 30px; border-radius: 50px; margin: 0; transition: all 0.3s; }
-    .nav-pills .nav-link:hover { background-color: var(--theme-bg-soft); color: var(--theme-purple) !important; }
-    .nav-pills .nav-link.active { background-color: var(--theme-purple) !important; color: #fff !important; font-weight: 700; box-shadow: 0 4px 15px rgba(106, 98, 210, 0.4); }
+        [data-theme="dark"] {
+            --theme-bg-soft: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --card-border: #334155;
+            --input-bg: #0f172a;
+            --badge-bg: #334155;
+            --modal-bg: #1e293b;
+        }
+        
+        body { background-color: var(--theme-bg-soft); font-family: 'Be Vietnam Pro', sans-serif; color: var(--text-main); transition: background 0.3s; }
+        
+        .nav-pills { background-color: var(--bg-card); padding: 5px; border-radius: 50px; display: inline-flex; border: 1px solid var(--border-color); }
+        .nav-pills .nav-link { color: var(--text-muted) !important; font-weight: 600; padding: 10px 30px; border-radius: 50px; margin: 0; transition: all 0.3s; }
+        .nav-pills .nav-link:hover { background-color: var(--theme-bg-soft); color: var(--theme-purple) !important; }
+        .nav-pills .nav-link.active { background-color: var(--theme-purple) !important; color: #fff !important; font-weight: 700; box-shadow: 0 4px 15px rgba(106, 98, 210, 0.4); }
 
-    /* PROFILE CARD */
-    .profile-card { background: var(--bg-card); border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden; text-align: center; padding: 40px 20px; height: 100%; border: 1px solid var(--card-border); }
-    .profile-avatar { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--theme-bg-soft); object-fit: cover; box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-bottom: 15px; }
-    
-    /* STATS CARDS */
-    .stat-card-modern { background: var(--bg-card); border-radius: 20px; padding: 25px; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.03); border: 1px solid var(--card-border); cursor: pointer; position: relative; overflow: hidden; height: 100%; display: flex; align-items: center; }
-    .stat-card-modern:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(106, 98, 210, 0.15); border-color: var(--theme-purple); }
-    .icon-square { width: 55px; height: 55px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-right: 20px; background: var(--theme-bg); color: var(--theme-color); }
+        .profile-card { background: var(--bg-card); border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden; text-align: center; padding: 40px 20px; height: 100%; border: 1px solid var(--card-border); }
+        .profile-avatar { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--theme-bg-soft); object-fit: cover; box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        
+        .stat-card-modern { background: var(--bg-card); border-radius: 20px; padding: 25px; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.03); border: 1px solid var(--card-border); cursor: pointer; position: relative; overflow: hidden; height: 100%; display: flex; align-items: center; }
+        .stat-card-modern:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(106, 98, 210, 0.15); border-color: var(--theme-purple); }
+        .icon-square { width: 55px; height: 55px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-right: 20px; background: var(--theme-bg); color: var(--theme-color); }
 
-    /* SETTINGS FORM */
-    .avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; margin-top: 15px; }
-    .sys-avatar-option { width: 60px; height: 60px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; background: var(--theme-bg-soft); padding: 2px; }
-    .sys-avatar-option.selected { border-color: var(--theme-purple); box-shadow: 0 0 0 3px rgba(106, 98, 210, 0.2); transform: scale(1.05); }
-    .preview-box { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--bg-card); box-shadow: 0 5px 15px rgba(0,0,0,0.1); object-fit: cover; margin-bottom: 10px; }
+        .level-card { background: var(--bg-card); border-radius: 20px; padding: 20px; border: 1px solid var(--card-border); margin-bottom: 20px; }
+        
+        .avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; margin-top: 15px; }
+        .sys-avatar-option { width: 60px; height: 60px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; background: var(--theme-bg-soft); padding: 2px; }
+        .sys-avatar-option.selected { border-color: var(--theme-purple); box-shadow: 0 0 0 3px rgba(106, 98, 210, 0.2); transform: scale(1.05); }
+        .preview-box { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--bg-card); box-shadow: 0 5px 15px rgba(0,0,0,0.1); object-fit: cover; margin-bottom: 10px; }
 
-    /* FORM INPUTS */
-    .form-control, .form-select { background-color: var(--input-bg) !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; }
-    .form-control:focus, .form-select:focus { border-color: var(--theme-purple) !important; box-shadow: none; }
-    .mini-stat-box { background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 15px; width: 50%; }
+        .form-control, .form-select { background-color: var(--input-bg) !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; }
+        .form-control:focus, .form-select:focus { border-color: var(--theme-purple) !important; box-shadow: none; }
+        .mini-stat-box { background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 15px; width: 50%; }
 
-    /* --- [FIX HIỂN THỊ MODAL & TABLE] --- */
-    .modal-content { 
-        background-color: var(--modal-bg); 
-        border: 1px solid var(--border-color); 
-        border-radius: 24px;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    }
-    .modal-header { display: none; }
-    
-    /* Ép buộc màu chữ trong Modal Body */
-    .modal-body { color: var(--text-main) !important; }
-    
-    /* Ép buộc màu chữ cho Bảng (Table) */
-    .modal-body table { color: var(--text-main) !important; border-color: var(--border-color) !important; }
-    .modal-body th { background-color: var(--badge-bg) !important; color: var(--text-main) !important; border-bottom: 2px solid var(--border-color) !important; }
-    .modal-body td { background-color: transparent !important; color: var(--text-main) !important; border-bottom: 1px solid var(--border-color) !important; }
-    
-    /* Nếu có class text-dark, text-muted bên trong modal, ép đổi lại màu */
-    .modal-body .text-dark { color: var(--text-main) !important; }
-    .modal-body .text-muted { color: var(--text-muted) !important; }
-    
-    /* Nút đóng modal */
-    .btn-close-float {
-        position: absolute; top: 20px; right: 20px; z-index: 100;
-        background: var(--input-bg); border-radius: 50%; padding: 0;
-        width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
-        cursor: pointer; border: 1px solid var(--border-color); transition: 0.2s; color: var(--text-main);
-    }
-    .btn-close-float:hover { background: var(--theme-purple); color: white; transform: rotate(90deg); }
-    
-    body.modal-open-fullscreen nav.navbar, body.modal-open-fullscreen header { display: none !important; }
-</style>
+        .modal-content { background-color: var(--modal-bg); border: 1px solid var(--border-color); border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .modal-header { display: none; }
+        .modal-body { color: var(--text-main) !important; }
+        .btn-close-float { position: absolute; top: 20px; right: 20px; z-index: 100; background: var(--input-bg); border-radius: 50%; padding: 0; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--border-color); transition: 0.2s; color: var(--text-main); }
+        .btn-close-float:hover { background: var(--theme-purple); color: white; transform: rotate(90deg); }
+        body.modal-open-fullscreen nav.navbar, body.modal-open-fullscreen header { display: none !important; }
+    </style>
+</head>
+<body>
 
 <div style="height: 80px;"></div>
 
@@ -128,10 +167,9 @@ $systemAvatars = [
         <div id="flash-alert" class="alert alert-<?= $msg['type'] ?> alert-dismissible fade show shadow-sm rounded-4 mb-4">
             <div class="d-flex align-items-center">
                 <i class="bi bi-check-circle-fill me-2 fs-5"></i> 
-                <strong><?= htmlspecialchars($msg['text']) ?></strong>
-            </div>
+                <strong><?= $msg['text'] ?></strong> </div>
         </div>
-        <script>setTimeout(function(){ let a = document.getElementById('flash-alert'); if(a) new bootstrap.Alert(a).close(); }, 3000);</script>
+        <script>setTimeout(function(){ let a = document.getElementById('flash-alert'); if(a) new bootstrap.Alert(a).close(); }, 5000);</script>
     <?php endif; ?>
 
     <div class="d-flex justify-content-center mb-4">
@@ -163,14 +201,10 @@ $systemAvatars = [
                 </div>
 
                 <div class="d-flex justify-content-center gap-2 mb-4 mt-3">
-                    
                     <div class="text-center px-3 py-2 rounded-3 border" style="background: var(--input-bg); min-width: 100px;">
                         <small class="d-block text-muted fw-bold" style="font-size: 0.65rem;">HIỆN TẠI</small>
-                        <span class="fw-bold text-primary fs-5">
-                            <?= !empty($user['current_level']) ? htmlspecialchars($user['current_level']) : 'A1' ?>
-                        </span>
+                        <span class="fw-bold text-primary fs-5"><?= htmlspecialchars($currentLvl) ?></span>
                     </div>
-
                     <div class="text-center px-3 py-2 rounded-3 border" style="background: var(--input-bg); min-width: 100px;">
                         <small class="d-block text-muted fw-bold" style="font-size: 0.65rem;">MỤC TIÊU</small>
                         <span class="fw-bold text-success fs-5">
@@ -178,12 +212,11 @@ $systemAvatars = [
                             <?= !empty($user['target_level']) ? htmlspecialchars($user['target_level']) : 'A1' ?>
                         </span>
                     </div>
-
                 </div>
 
                 <div class="mb-4">
                     <a href="index.php?page=placement" class="btn btn-sm btn-outline-primary rounded-pill px-4">
-                        <i class="bi bi-arrow-repeat"></i> Test lại trình độ
+                        <i class="bi bi-arrow-repeat"></i> Chơi game
                     </a>
                 </div>
                 
@@ -197,8 +230,8 @@ $systemAvatars = [
                         <span class="fw-bold" style="color: var(--text-main);"><?= date('d/m/Y', strtotime($user['created_at'])) ?></span>
                     </div>
                     <div class="mini-stat-box">
-                        <small class="fw-bold d-block" style="font-size: 0.65rem; color: var(--text-muted);">TỔNG XP</small>
-                        <span class="fw-bold text-primary"><?= array_sum($summary) * 10 ?></span>
+                        <small class="fw-bold d-block" style="font-size: 0.65rem; color: var(--text-muted);">KINH NGHIỆM</small>
+                        <span class="fw-bold text-warning"><?= number_format($currentXP) ?> XP</span>
                     </div>
                 </div>
             </div>
@@ -207,8 +240,85 @@ $systemAvatars = [
         <div class="col-lg-8" id="contentCol">
             <div class="rounded-4 shadow-sm p-4 h-100" style="background: var(--bg-card); border: 1px solid var(--card-border);">
                 <div class="tab-content">
+                    
                     <div class="tab-pane fade show active" id="overview">
-                        <h4 class="fw-bold mb-4" style="color: var(--text-main);">TIẾN ĐỘ HỌC TẬP</h4>
+                        
+                        <div class="level-card shadow-sm" style="position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: -20px; right: -20px; font-size: 10rem; opacity: 0.05; transform: rotate(15deg);">
+                                <i class="bi bi-trophy-fill"></i>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3" style="position: relative; z-index: 2;">
+                                <div>
+                                    <h5 class="fw-bold mb-1 text-primary">
+                                        <?php if($isMax): ?>
+                                            <i class="bi bi-trophy-fill me-2 text-warning"></i>ĐỈNH VINH QUANG
+                                        <?php else: ?>
+                                            <i class="bi bi-award-fill me-2"></i>Hành trình thăng hạng
+                                        <?php endif; ?>
+                                    </h5>
+                                    <small class="text-muted">Cấp độ hiện tại: <span class="badge bg-light text-dark border"><?= $currentLvl ?></span></small>
+                                </div>
+                                
+                                <?php if(!$isMax): ?>
+                                    <span class="badge rounded-pill px-3 py-2 shadow-sm" style="background: var(--theme-purple); color: white;">
+                                        Mục tiêu: <?= $nextLevel ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge bg-success rounded-pill px-3 py-2 shadow fw-bold">
+                                        <i class="bi bi-check-circle-fill me-1"></i> MAX LEVEL
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+
+                            <div style="position: relative; z-index: 2;">
+                                <div class="d-flex justify-content-between small fw-bold mb-1 text-muted">
+                                    <span><?= number_format($currentXP) ?> XP</span>
+                                    <span>
+                                        <?= number_format($reqXP) ?> XP 
+                                        <?php if($currentLvl === 'C1' && !$isMax): ?> <i class="bi bi-flag-fill text-danger"></i> <?php endif; ?>
+                                    </span>
+                                </div>
+                                
+                                <div class="progress mb-4 shadow-sm" style="height: 20px; border-radius: 10px; background-color: #e9ecef;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" 
+                                         style="width: <?= $percent ?>%; background: <?= $barColor ?>;">
+                                         </div>
+                                </div>
+
+                                <?php if ($isMax): ?>
+                                    <div class="alert alert-success text-center border-0 bg-success bg-opacity-10 mb-0 rounded-4">
+                                        <h5 class="fw-bold text-success mb-1">CHÚC MỪNG NHÀ VÔ ĐỊCH!</h5>
+                                        <p class="small mb-2 text-muted">Bạn đã hoàn thành xuất sắc lộ trình học tập.</p>
+                                        <a href="index.php?page=placement&action=take_test&target=C2" class="btn btn-sm btn-outline-success rounded-pill fw-bold">
+                                            <i class="bi bi-controller me-1"></i> Khiêu chiến lại Void Lord
+                                        </a>
+                                    </div>
+
+                                <?php elseif ($isLocked): ?>
+                                    <button class="btn btn-light text-muted w-100 rounded-pill py-2 fw-bold border" disabled style="cursor: not-allowed; background: var(--input-bg);">
+                                        <i class="bi bi-lock-fill me-2"></i> Khóa bài thi <?= $nextLevel ?> (Thiếu <?= number_format($reqXP - $currentXP) ?> XP)
+                                    </button>
+                                    <p class="text-muted small mt-2 text-center mb-0">
+                                        <i class="bi bi-lightbulb"></i> Mẹo: Hoàn thành các bài học để tích lũy XP.
+                                    </p>
+
+                                <?php else: ?>
+                                    <?php if($currentLvl === 'C1'): ?>
+                                        <a href="index.php?page=placement&action=check_eligibility" class="btn btn-danger w-100 rounded-pill py-2 fw-bold shadow text-uppercase">
+                                            <i class="bi bi-lightning-fill me-2"></i> KHIÊU CHIẾN VOID LORD (C2)
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="index.php?page=placement&action=check_eligibility" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow">
+                                            <i class="bi bi-unlock-fill me-2"></i> Mở khóa bài thi <?= $nextLevel ?> ngay!
+                                        </a>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <h4 class="fw-bold mb-4" style="color: var(--text-main);">THỐNG KÊ CHI TIẾT</h4>
                         <div class="row g-3">
                             <div class="col-md-6"><div class="stat-card-modern" style="--theme-color:#20bf6b; --theme-bg:rgba(32, 191, 107, 0.1);" onclick="showHistory('vocabulary')"><div class="icon-square"><i class="bi bi-translate"></i></div><div><h2 class="fw-bold mb-0" style="color: var(--text-main);"><?= $summary['vocabulary'] ?></h2><small class="fw-bold" style="color: var(--text-muted);">Từ vựng</small></div></div></div>
                             <div class="col-md-6"><div class="stat-card-modern" style="--theme-color:#eb3b5a; --theme-bg:rgba(235, 59, 90, 0.1);" onclick="showHistory('grammar')"><div class="icon-square"><i class="bi bi-journal-text"></i></div><div><h2 class="fw-bold mb-0" style="color: var(--text-main);"><?= $summary['grammar'] ?></h2><small class="fw-bold" style="color: var(--text-muted);">Ngữ pháp</small></div></div></div>
@@ -256,7 +366,7 @@ $systemAvatars = [
                                                 <option value="B1" <?= ($user['target_level'] ?? '') == 'B1' ? 'selected' : '' ?>>B1 - Trung cấp</option>
                                                 <option value="B2" <?= ($user['target_level'] ?? '') == 'B2' ? 'selected' : '' ?>>B2 - Trung cao cấp</option>
                                                 <option value="C1" <?= ($user['target_level'] ?? '') == 'C1' ? 'selected' : '' ?>>C1 - Cao cấp</option>
-                                                <option value="IELTS" <?= ($user['target_level'] ?? '') == 'IELTS' ? 'selected' : '' ?>>Luyện thi IELTS</option>
+                                                <option value="C2" <?= ($user['target_level'] ?? '') == 'C2' ? 'selected' : '' ?>>C2 - Thành thạo</option>
                                             </select>
                                         </div>
                                         <div class="col-12">
@@ -338,7 +448,6 @@ function showHistory(skill) {
             else if(skill==='reading') title='Lịch sử Đọc hiểu'; else if(skill==='listening') title='Lịch sử Nghe';
             else if(skill==='writing') title='Lịch sử Viết'; else if(skill==='speaking') title='Lịch sử Nói';
             
-            // Xử lý HTML trả về để ép style (nếu cần thiết)
             let safeHtml = html.replace(/text-dark/g, ''); 
 
             body.innerHTML = `
@@ -355,6 +464,5 @@ function closeHistoryModal() {
     document.body.classList.remove('modal-open-fullscreen'); 
 }
 </script>
-
 </body>
 </html>
